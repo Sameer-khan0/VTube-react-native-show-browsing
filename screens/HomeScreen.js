@@ -24,7 +24,7 @@ import { useNavigation } from "@react-navigation/native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 
 const { width, height } = Dimensions.get("window");
-const PAGE_SIZE = 12; 
+const PAGE_SIZE = 12;
 
 export default function HomeScreen() {
   const [shows, setShows] = useState([]);
@@ -394,8 +394,15 @@ export default function HomeScreen() {
       alignSelf: "flex-start",
     },
   });
-  
-  const fetchShows = async (pageNum = 0, isLoadMore = false) => {
+
+  const MAX_SHOWS = 30;
+  const TOTAL_TVMAZE_PAGES = 260; // TVMaze currently has ~260 pages
+
+  const fetchShows = async (
+    pageNum = 0,
+    isLoadMore = false,
+    isRefresh = false
+  ) => {
     try {
       if (isLoadMore) {
         setLoadingMore(true);
@@ -404,32 +411,42 @@ export default function HomeScreen() {
         if (pageNum === 0) setLoading(true);
       }
 
+      // If refreshing, pick a random page number
+      if (isRefresh) {
+        pageNum = Math.floor(Math.random() * TOTAL_TVMAZE_PAGES);
+      }
+
       const response = await axios.get(
         `https://api.tvmaze.com/shows?page=${pageNum}`
       );
 
-      const newShows = response.data.slice(0, 20); 
+      let newShows = response.data.slice(0, 20); // each page has 250, limit to 20 per request
+
       if (newShows.length === 0) {
         setHasMorePages(false);
         return;
       }
 
+      let updatedShows;
+
       if (isLoadMore) {
-        setShows((prev) => [...prev, ...newShows]);
+        updatedShows = [...shows, ...newShows].slice(0, MAX_SHOWS);
       } else {
-        setShows(newShows);
-        setRecentShows(newShows.slice(-8).reverse());
+        updatedShows = newShows.slice(0, MAX_SHOWS);
       }
 
-      const genreSet = new Set(["All"]);
-      newShows.forEach((show) => show.genres.forEach((g) => genreSet.add(g)));
-      setGenres((prev) => {
-        const combinedGenres = new Set([...prev, ...Array.from(genreSet)]);
-        return Array.from(combinedGenres);
-      });
+      setShows(updatedShows);
+      setRecentShows(updatedShows.slice(-8).reverse());
 
-      if (pageNum === 0) {
-        setTotalPages(50); 
+      // Update genres
+      const genreSet = new Set(["All"]);
+      updatedShows.forEach((show) =>
+        show.genres.forEach((g) => genreSet.add(g))
+      );
+      setGenres(["All", ...Array.from(genreSet).filter((g) => g !== "All")]);
+
+      if (updatedShows.length >= MAX_SHOWS) {
+        setHasMorePages(false);
       }
 
       setError(null);
@@ -563,7 +580,7 @@ export default function HomeScreen() {
     setRefreshing(true);
     setCurrentPage(0);
     setHasMorePages(true);
-    fetchShows(0);
+    fetchShows(0, false, true);
   };
 
   const renderRecentItem = ({ item }) => (
@@ -819,8 +836,6 @@ export default function HomeScreen() {
           </>
         )}
       </ScrollView>
-
-   
     </View>
   );
 }
