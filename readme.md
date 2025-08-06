@@ -1,6 +1,11 @@
-# 📱 React Native TV Show App
+# 📱 React Native TV Show Exploring App
 
-🎥 [Watch Demo Video](./assets/demo.mp4)
+<p align="center">
+  <img src="./assets/demo1.jpeg" width="200"/>
+  <img src="./assets/demo2.jpeg" width="200"/>
+  <img src="./assets/demo3.jpeg" width="200"/>
+  <img src="./assets/demo4.jpeg" width="200"/>
+</p>
 
 A beautifully designed React Native app that displays TV shows using the [TVMaze API](https://www.tvmaze.com/api). Includes features like top shows, genres, ratings, pagination, and more.
 
@@ -25,8 +30,8 @@ A beautifully designed React Native app that displays TV shows using the [TVMaze
 
 Make sure you have the following installed:
 
-- Node.js (v16+ recommended)
-- npm or yarn
-- Expo CLI  
+- **Node.js** (v16+ recommended)
+- **npm** or **yarn**
+- **Expo CLI**
   ```bash
   npm install -g expo-cli
